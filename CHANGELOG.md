@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 (2026-12-28)
+
+The browser profile follows Chrome 159: the version in the user agent and the
+client hints, and in sec-ch-ua the new placeholder brand and the new order of the
+brands. Checked against Chrome 159's own requests.
+
 ## 0.9.1 (2026-11-20)
 
 The browser profile follows Chrome 158. The client hint header names in the

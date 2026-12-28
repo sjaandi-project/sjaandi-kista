@@ -30,13 +30,13 @@ logger = logging.getLogger(__name__)
 
 # One pinned browser identity. Bumping this constant moves the UA
 # string and sec-ch-ua together; nothing else may hardcode a version.
-CHROME_VERSION = "158"
+CHROME_VERSION = "159"
 
-# Chrome 158 Linux brand list, captured 2026-11-20; recapture the GREASE brand,
+# Chrome 159 Linux brand list, captured 2026-12-28; recapture the GREASE brand,
 # its v= and the order on every CHROME_VERSION bump.
 _SEC_CH_UA = (
-    f'"Chromium";v="{CHROME_VERSION}", "Not.A/Brand";v="24", '
-    f'"Google Chrome";v="{CHROME_VERSION}"'
+    f'"Google Chrome";v="{CHROME_VERSION}", "Not/A)Brand";v="8", '
+    f'"Chromium";v="{CHROME_VERSION}"'
 )
 
 _UA_BROWSER = (

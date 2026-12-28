@@ -101,13 +101,13 @@ class TestBrowserProfile:
 
 
 class TestReferenceCapture:
-    # The document comes from Chrome 158 on myip.ch over HTTP/1.1 (Copy as cURL, 2026-11-20);
-    # the other kinds come from Chrome 157 over HTTP/2 (2026-11-12), and we assume 158 sends
-    # them alike.
-    UA_158: ClassVar[str] = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                             "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36")
+    # Checked against Chrome 159 on 2026-12-28: document, image and style (loopback captures) and
+    # api (httpbin.org). Script comes from Chrome 157 over HTTP/2 (2026-11-12) and is assumed
+    # unchanged beyond the version-bound values.
+    UA: ClassVar[str] = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                         "(KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36")
     CLIENT_HINTS: ClassVar[dict[str, str]] = {
-        "sec-ch-ua": '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"',
+        "sec-ch-ua": '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"',
         "sec-ch-ua-mobile": "?0",
         "sec-ch-ua-platform": '"Linux"',
     }
@@ -121,7 +121,7 @@ class TestReferenceCapture:
         "Sec-Fetch-Site": "none",
         "Sec-Fetch-User": "?1",
         "Upgrade-Insecure-Requests": "1",
-        "User-Agent": UA_158,
+        "User-Agent": UA,
         **CLIENT_HINTS,
     }
     IMAGE: ClassVar[dict[str, str]] = {
@@ -131,12 +131,10 @@ class TestReferenceCapture:
         "Sec-Fetch-Dest": "image",
         "Sec-Fetch-Mode": "no-cors",
         "Sec-Fetch-Site": "same-site",
-        "User-Agent": UA_158,
+        "User-Agent": UA,
         **CLIENT_HINTS,
     }
 
-    # The capture omits Cache-Control and Pragma, which DevTools "Disable cache" adds;
-    # Sec-Fetch-Storage-Access describes the browser's own cookie state, not Chrome.
     STYLE: ClassVar[dict[str, str]] = {
         "Accept": "text/css,*/*;q=0.1",
         "Accept-Language": "en-US,en;q=0.9",
@@ -144,7 +142,7 @@ class TestReferenceCapture:
         "Sec-Fetch-Dest": "style",
         "Sec-Fetch-Mode": "no-cors",
         "Sec-Fetch-Site": "cross-site",
-        "User-Agent": UA_158,
+        "User-Agent": UA,
         **CLIENT_HINTS,
     }
 
@@ -155,20 +153,19 @@ class TestReferenceCapture:
         "Sec-Fetch-Dest": "script",
         "Sec-Fetch-Mode": "no-cors",
         "Sec-Fetch-Site": "cross-site",
-        "User-Agent": UA_158,
+        "User-Agent": UA,
         **CLIENT_HINTS,
     }
 
-    # A page's own fetch(). Chrome sent Accept */* because the script set none;
-    # kista's api kind asks for JSON on purpose, as a page script calling an API would.
+    # A page's own fetch() asking for JSON, as the httpbin.org page's script did.
     API: ClassVar[dict[str, str]] = {
         "Accept": "application/json",
         "Accept-Language": "en-US,en;q=0.9",
-        "Referer": "https://www.zoom-platform.com/product/x",
+        "Referer": "https://httpbin.org/",
         "Sec-Fetch-Dest": "empty",
         "Sec-Fetch-Mode": "cors",
         "Sec-Fetch-Site": "same-origin",
-        "User-Agent": UA_158,
+        "User-Agent": UA,
         **CLIENT_HINTS,
     }
 
@@ -195,8 +192,8 @@ class TestReferenceCapture:
         assert dict(sent) == requests.structures.CaseInsensitiveDict(self.SCRIPT)
 
     def test_an_api_request_matches_the_capture(self):
-        sent = self._sent("https://www.zoom-platform.com/public/user", kind="api",
-                          referer="https://www.zoom-platform.com/product/x")
+        sent = self._sent("https://httpbin.org/anything", kind="api",
+                          referer="https://httpbin.org/")
         assert dict(sent) == requests.structures.CaseInsensitiveDict(self.API)
 
     def test_an_image_request_matches_the_capture(self):
