@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2.1 (2026-12-28)
+
+0.9.2 repackaged, with no code changes.
+
 ## 0.9.2 (2026-12-28)
 
 The browser profile follows Chrome 159: the version in the user agent and the
